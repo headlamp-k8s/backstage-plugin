@@ -16,9 +16,10 @@ async function spawnHeadlamp(
   logger: LoggerService,
   headlampBinaryPath: string,
   kubeconfigPath: string,
-  pluginsPath: string
+  pluginsPath: string,
+  allowedFrameAncestors: string
 ) {
-  const headlampProcess = spawn(headlampBinaryPath, [
+  const args = [
     "--kubeconfig",
     kubeconfigPath,
     "--plugins-dir",
@@ -26,7 +27,13 @@ async function spawnHeadlamp(
     "--base-url",
     "/api/headlamp",
     "--enable-dynamic-clusters",
-  ]);
+  ];
+
+  if (allowedFrameAncestors) {
+    args.push(`--allowed-frame-ancestors=${allowedFrameAncestors}`);
+  }
+
+  const headlampProcess = spawn(headlampBinaryPath, args);
 
   headlampProcess.stdout.on("data", (data) => {
     logger.info(`Headlamp Server stdout: ${data}`);
@@ -59,6 +66,7 @@ export interface RouterOptions {
   kubeconfigPath: string;
   headlampBinaryPath: string;
   pluginsPath: string;
+  allowedFrameAncestors: string;
 }
 
 export async function createRouter(
@@ -72,6 +80,7 @@ export async function createRouter(
     kubeconfigPath,
     headlampBinaryPath,
     pluginsPath,
+    allowedFrameAncestors,
   } = options;
 
   // spawn headlamp server
@@ -79,7 +88,8 @@ export async function createRouter(
     logger,
     headlampBinaryPath,
     kubeconfigPath,
-    pluginsPath
+    pluginsPath,
+    allowedFrameAncestors
   );
 
   const router = Router();
