@@ -36,6 +36,8 @@ export const headlampPlugin = createBackendPlugin({
         const kubeconfigPath = path.join(os.tmpdir(), 'kubeconfig.yaml');
         const headlampBinaryPath = config.getOptionalString('headlampBackend.binaryPath') || path.join(process.cwd(), 'bin', process.platform === 'win32' ? 'headlamp-standalone.exe' : 'headlamp-standalone');
         const pluginsPath = config.getOptionalString('headlampBackend.pluginsPath') || path.join(process.cwd(), 'plugins');
+        const appBaseUrl = config.getOptionalString('app.baseUrl');
+        const allowedFrameAncestors = config.getOptionalString('headlampBackend.allowedFrameAncestors') || appBaseUrl || '';
 
         logger.info(`Headlamp Binary Path: ${headlampBinaryPath}`);
         logger.info(`Kubeconfig Path: ${kubeconfigPath}`);
@@ -57,7 +59,8 @@ export const headlampPlugin = createBackendPlugin({
             httpAuth,
             kubeconfigPath,
             headlampBinaryPath,
-            pluginsPath
+            pluginsPath,
+            allowedFrameAncestors
           }),
         );
         httpRouter.addAuthPolicy({

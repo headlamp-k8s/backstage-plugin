@@ -11,5 +11,12 @@ export interface Config {
      * @visibility backend
      */
     pluginsPath?: string;
+
+    /**
+     * allowedFrameAncestors configures the Content-Security-Policy frame-ancestors directive for Headlamp.
+     * Default uses app.baseUrl.
+     * @visibility backend
+     */
+    allowedFrameAncestors?: string;
   };
 }
